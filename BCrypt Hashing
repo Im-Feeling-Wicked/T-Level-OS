@@ -1,0 +1,44 @@
+import bcrypt
+
+################
+#              #
+####  CODE  ####
+#              #
+################
+def hash_password(password: str) -> bytes:
+    try:
+        return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt())
+    except ValueError as e:
+        raise ValueError(f"Password hashing failed: {e}") from e
+
+def check_password(password: str, hashed: bytes) -> bool:
+    try:
+        return bcrypt.checkpw(password.encode("utf-8"), hashed)
+    except ValueError as e:
+        raise ValueError(f"Password verification failed: {e}") from e
+
+
+
+####################
+#                  #
+####   RUN IT   ####
+#                  #
+####################
+if __name__ == "__main__":
+    try:
+        password = input("Enter a password: ")
+        hashed = hash_password(password)
+        print(f"\nHashed password: {hashed.decode()}")
+        check = input("\nRe-enter your password to verify: ")
+
+        while not check_password(check, hashed):
+            print("Incorrect password!\n")
+            password = input("Enter a password: ")
+            hashed = hash_password(password)
+            print(f"\nHashed password: {hashed.decode()}")
+            check = input("\nRe-enter your password to verify: ")
+        else:
+            print("Password matches!")
+
+    except ValueError as e:
+        print(f"Error: {e}")
